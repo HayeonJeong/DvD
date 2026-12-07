@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Dominating vs. Dominated: Concept-Level Generative Collapse in Diffusion Models</title>
+  <meta name="description" content="When a prompt names two concepts, text-to-image diffusion models often draw only one. We study this Dominant-vs-Dominated (DvD) imbalance with DominanceBench and trace it to training data and cross-attention. ACCV 2026 Oral.">
+  <meta name="keywords" content="text-to-image, diffusion models, multi-concept generation, cross-attention, DominanceBench, ACCV 2026">
+  <meta name="author" content="Hayeon Jeong, Jong-Seok Lee">
+  <link rel="canonical" href="https://hayeonjeong.github.io/DvD/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Dominating vs. Dominated: Concept-Level Generative Collapse in Diffusion Models">
+  <meta property="og:description" content="When a prompt names two concepts, text-to-image diffusion models often draw only one. ACCV 2026 Oral.">
+  <meta property="og:url" content="https://hayeonjeong.github.io/DvD/">
+  <meta property="og:image" content="https://hayeonjeong.github.io/DvD/static/images/social_preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dominating vs. Dominated: Concept-Level Generative Collapse in Diffusion Models">
+  <meta name="twitter:description" content="When a prompt names two concepts, text-to-image diffusion models often draw only one. ACCV 2026 Oral.">
+  <meta name="twitter:image" content="https://hayeonjeong.github.io/DvD/static/images/social_preview.jpg">
+
+  <meta name="citation_title" content="Dominating vs. Dominated: Concept-Level Generative Collapse in Diffusion Models">
+  <meta name="citation_author" content="Jeong, Hayeon">
+  <meta name="citation_author" content="Lee, Jong-Seok">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_conference_title" content="Asian Conference on Computer Vision (ACCV)">
+  <meta name="citation_arxiv_id" content="2512.20666">
+
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+  <link rel="apple-touch-icon" href="static/images/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/dvd.css">
+
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Dominating vs. Dominated: Concept-Level Generative Collapse in Diffusion Models",
+    "author": [
+      {"@type": "Person", "name": "Hayeon Jeong", "affiliation": {"@type": "Organization", "name": "Yonsei University"}},
+      {"@type": "Person", "name": "Jong-Seok Lee", "affiliation": {"@type": "Organization", "name": "Yonsei University"}}
+    ],
+    "datePublished": "2026",
+    "publisher": {"@type": "Organization", "name": "Asian Conference on Computer Vision (ACCV)"},
+    "url": "https://hayeonjeong.github.io/DvD/",
+    "image": "https://hayeonjeong.github.io/DvD/static/images/social_preview.jpg",
+    "sameAs": "https://arxiv.org/abs/2512.20666"
+  }
+  </script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+  <!-- Title, authors, venue, links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Dominating vs. Dominated:<br>Concept-Level Generative Collapse in Diffusion Models</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://hayeonjeong.github.io/" target="_blank">Hayeon Jeong</a>,</span>
+              <span class="author-block"><a href="https://mcml.yonsei.ac.kr/professor" target="_blank">Jong-Seok Lee</a></span>
+            </div>
+            <div class="affiliation">Yonsei University</div>
+            <div class="venue-row">
+              <span class="publication-venue">ACCV 2026</span>
+              <span class="publication-awards">Oral Presentation</span>
+            </div>
+            <div class="publication-links" style="margin-top: 1.5rem;">
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2512.20666" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#BibTeX" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-quote-right"></i></span>
+                  <span>BibTeX</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="prompt-line">
+          <span class="quote">&ldquo;</span><span class="tok-dominant">Neuschwanstein Castle</span> <span class="tok-dominated">coaster</span><span class="quote">&rdquo;</span>
+        </div>
+        <div class="image-row">
+          <div class="row-label">Stable Diffusion 1.4</div>
+          <img src="static/images/teaser_sd14.jpg" alt="Five Stable Diffusion 1.4 generations for the prompt Neuschwanstein Castle coaster. All five show only the castle.">
+        </div>
+        <div class="image-row">
+          <div class="row-label">SDXL</div>
+          <img src="static/images/teaser_sdxl.jpg" alt="Five SDXL generations for the prompt Neuschwanstein Castle coaster. The castle fills each image; the coaster is mostly a frame or missing.">
+        </div>
+        <p class="figure-caption">Five random seeds per model. The castle appears every time. The coaster rarely does.</p>
+
+        <div class="tldr">
+          <strong>TL;DR</strong> When a prompt names two concepts, text-to-image diffusion models often draw only one.
+          We call this the <strong>Dominant-vs-Dominated (DvD)</strong> imbalance, build <strong>DominanceBench</strong> to measure it,
+          and trace it to <strong>homogeneous training images</strong> and to <strong>cross-attention in the first few denoising steps</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Text-to-image diffusion models have attracted significant attention for their ability to generate diverse, high-fidelity images.
+              However, in multi-concept generation, one concept token often dominates the output while others are suppressed, a phenomenon we term the Dominant-vs-Dominated (DvD) imbalance.
+              To systematically study this failure mode, we introduce DominanceBench and examine its underlying causes from both data and internal-mechanistic perspectives.
+              Our controlled fine-tuning study, which simulates learning new concepts, shows that concepts learned from visually homogeneous (low-variation) concept-specific training images exhibit stronger dominance when composed with others.
+              Cross-attention analysis indicates that dominant tokens concentrate attention in early denoising steps, followed by reduced representation of competing concepts.
+              Head-ablation analysis further shows that this dominance is distributed across attention heads rather than localized.
+              Overall, these findings characterize DvD as a systematic concept-level failure mode and provide a basis for more reliable and controllable multi-concept generation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DominanceBench -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">DominanceBench</div>
+      <h2 class="claim">It is not one unlucky prompt: 300 prompts where one concept takes over.</h2>
+      <div class="claim-body">
+        <p>
+          Each DominanceBench prompt comes from a LAION caption and pairs an artist, landmark, or character with an everyday object.
+          A vision-language model (Qwen2-VL-2B-Instruct) asks five yes/no questions about each concept, and the
+          <strong>DvD Score</strong> <span class="formula">C<sub>1</sub> &times; (5 &minus; C<sub>2</sub>) / 25 &times; 100</span>
+          is high when the first concept is present and the second is missing.
+          A prompt enters the benchmark when at least 7 of 10 seeds on SD 1.4 score 36 or higher, the 75th percentile of balanced prompts.
+        </p>
+        <p>
+          The imbalance carries over to newer models: <strong>85.3%</strong> of the prompts exceed the threshold on SDXL and <strong>67.3%</strong> on PixArt.
+          The VLM label matches the human majority label on 85.0% of DominanceBench images (17 annotators).
+        </p>
+      </div>
+      <div class="figure-block is-narrow">
+        <img src="static/images/dominancebench_scores.png" alt="Box plots of 10-seed mean DvD Scores for SD 1.4, SD 2.1, SDXL, PixArt, and balanced prompts. All four models sit well above the balanced prompts.">
+        <p class="figure-caption">10-seed mean DvD Score per prompt. Dashed line: threshold (36).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Training images -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Hypothesis</div>
+      <h2 class="claim">The castle looks the same in every training image. Coasters do not.</h2>
+      <div class="claim-body">
+        <p>
+          In LAION, Neuschwanstein Castle shows up with the same white facade, pointed towers, and alpine setting.
+          Coasters come as round plates, square tiles, and cork discs in every color and pattern.
+          We hypothesize that a concept learned from near-identical images forms a rigid visual prior, and that this prior overrides concepts learned from varied images.
+        </p>
+      </div>
+      <div class="image-row">
+        <div class="row-label"><span class="tok-dominant">Neuschwanstein Castle</span> in LAION</div>
+        <img src="static/images/laion_castle.jpg" alt="Five LAION training images of Neuschwanstein Castle. They look nearly identical.">
+      </div>
+      <div class="image-row">
+        <div class="row-label"><span class="tok-dominated">Coaster</span> in LAION</div>
+        <img src="static/images/laion_coaster.jpg" alt="Five LAION training images of coasters. They differ in shape, material, and design.">
+      </div>
+    </div>
+  </section>
+
+  <!-- Takeaway 1 -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Takeaway 1 &middot; Training data</div>
+      <h2 class="claim">Less varied training images lead to stronger dominance.</h2>
+      <div class="claim-body">
+        <p>
+          We test the hypothesis in a controlled setting. We fine-tune SD 1.4 and SD 2.1 to learn three new concepts,
+          &ldquo;sks castle&rdquo;, &ldquo;sks mountain&rdquo;, and &ldquo;sks arena&rdquo;, each from five 120-image training sets that range from
+          <strong>D<sub>1</sub></strong> (most homogeneous) to <strong>D<sub>5</sub></strong> (most varied).
+          We then pair each learned concept with other objects.
+          The more homogeneous the training set, the more often the learned concept erases its partner.
+        </p>
+      </div>
+      <div class="figure-block">
+        <img src="static/images/diversity_examples.jpg" alt="Generations for three learned concepts across training sets D1 to D5. With D1, the learned concept takes over the image; with D5, both concepts appear. A plot on the right of each row shows the DvD Score falling from D1 to D5.">
+        <p class="figure-caption">Red outline: DvD cases. Right of each row: mean DvD Score per training set (dashed line: threshold).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Takeaway 2 -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Takeaway 2 &middot; Where</div>
+      <h2 class="claim">The dominant token takes the attention at the very first denoising step.</h2>
+      <div class="claim-body">
+        <p>
+          We measure how sharply cross-attention peaks on a single prompt token (the <strong>focus score</strong>) in each UNet layer at the first denoising step.
+          DominanceBench prompts peak far more sharply than balanced prompts in the low-resolution layers (5 to 10).
+          In layers 8 to 10, the most-attended token is the dominant concept in <strong>84.3%</strong> of the prompts on SD 1.4 and <strong>54.0%</strong> on SD 2.1.
+        </p>
+      </div>
+      <div class="two-up">
+        <div class="figure-block"><img src="static/images/focus_sd14.png" alt="Layer-wise focus score on SD 1.4. DominanceBench prompts peak above balanced prompts in layers 5 to 10."></div>
+        <div class="figure-block"><img src="static/images/focus_sd21.png" alt="Layer-wise focus score on SD 2.1, with the same pattern."></div>
+      </div>
+      <p class="figure-caption">Focus score across UNet layers at the first denoising step (t = 50).</p>
+    </div>
+  </section>
+
+  <!-- Takeaway 3 -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Takeaway 3 &middot; When</div>
+      <h2 class="claim">The dominated concept loses attention within the first few steps.</h2>
+      <div class="claim-body">
+        <p>
+          Sometimes the dominated token still gets plenty of attention at the first step and disappears anyway.
+          For &ldquo;The Colosseum Rome Italy Carry-all Pouch&rdquo;, the token &ldquo;pouch&rdquo; is strongly attended at t = 50,
+          but the image regions where it is the top token shrink by t = 40, and the final image shows only the Colosseum.
+        </p>
+        <p>
+          Across all DominanceBench prompts, the dominated token starts losing attention in the earliest steps on both SD 1.4 and SD 2.1,
+          while the dominant token stays near zero or rises at first.
+        </p>
+      </div>
+      <div class="timeline-row">
+        <div class="figure-block"><img src="static/images/attn_top1_timeline.png" alt="Top-attended token at each spatial location from t = 50 to t = 40. Regions where pouch is the top token shrink step by step."></div>
+        <div class="outcome-pair">
+          <figure><img src="static/images/attn_outcome_dvd.jpg" alt="DvD outcome: only the Colosseum appears."><figcaption>DvD outcome</figcaption></figure>
+          <figure><img src="static/images/attn_outcome_balanced.jpg" alt="Balanced outcome: both the Colosseum and a pouch appear."><figcaption>Balanced outcome</figcaption></figure>
+        </div>
+      </div>
+      <p class="figure-caption">Top-attended token per spatial location from t = 50 to t = 40 (light purple: &ldquo;pouch&rdquo;), and two possible outcomes.</p>
+      <div class="two-up" style="margin-top: 2rem;">
+        <div class="figure-block"><img src="static/images/slope_mean_sd14.png" alt="Mean attention change over timesteps on SD 1.4. The dominated token is negative from the start; the dominating token is near zero."></div>
+        <div class="figure-block"><img src="static/images/slope_mean_sd21.png" alt="Mean attention change over timesteps on SD 2.1, with the same pattern."></div>
+      </div>
+      <p class="figure-caption">Attention change per step, averaged over all DominanceBench prompts. Negative values mean the token is losing attention.</p>
+    </div>
+  </section>
+
+  <!-- Takeaway 4 -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Takeaway 4 &middot; Which heads</div>
+      <h2 class="claim">No single attention head is responsible.</h2>
+      <div class="claim-body">
+        <p>
+          Memorization is known to sit in a small number of internal units, so we use it as a reference.
+          We switch off attention heads one at a time and count the prompts that switching off some single head can fix.
+        </p>
+      </div>
+      <div class="stat-row">
+        <div class="stat is-reference"><div class="value">77.6%</div><div class="label">Memorized prompts fixed by one head (SD 1.4)</div></div>
+        <div class="stat is-dvd"><div class="value">45.3%</div><div class="label">DvD prompts fixed by one head (SD 1.4)</div></div>
+        <div class="stat is-dvd"><div class="value">12.0%</div><div class="label">DvD prompts fixed by one head (SD 2.1)</div></div>
+      </div>
+      <div class="claim-body">
+        <p>
+          Switching off two or three heads at once fixes more memorized prompts.
+          For DvD it mostly breaks the image on SD 1.4 and changes nothing on SD 2.1.
+          DvD is spread across many heads rather than located in a few.
+        </p>
+      </div>
+      <div class="figure-block is-narrow">
+        <img src="static/images/head_ablation_example.jpg" alt="Head ablation outcomes for a memorized prompt and a DvD prompt: original, mitigated, unchanged, and degraded.">
+        <p class="figure-caption">Ablation outcomes for a memorized prompt (top) and a DvD prompt (bottom).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Implications -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">What this suggests</h2>
+      <ul class="implications">
+        <li>
+          <strong>Curate for variety, not only volume.</strong>
+          Watch for concepts whose training images are near-duplicates or highly homogeneous, and use varied reference images when teaching a model a new concept.
+        </li>
+        <li>
+          <strong>Catch it early.</strong>
+          The focus score at the first denoising step is a cheap signal that a generation is heading toward DvD, before sampling finishes.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@inproceedings{jeong2026dominating,
+  title={Dominating vs. Dominated: Concept-Level Generative Collapse in Diffusion Models},
+  author={Jeong, Hayeon and Lee, Jong-Seok},
+  booktitle={Asian Conference on Computer Vision (ACCV)},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content has-text-centered">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
+              adapted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              It is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
