@@ -244,6 +244,11 @@
     font-size: 1.25rem;
   }
 
+  /* Justified text opens wide gaps on narrow screens. */
+  .content.has-text-justified {
+    text-align: left !important;
+  }
+
   .claim {
     font-size: 1.4rem;
   }
