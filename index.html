@@ -250,7 +250,7 @@
           but the image regions where it is the top token shrink by t = 40, and the final image shows only the Colosseum.
         </p>
         <p>
-          Across all DominanceBench prompts, the dominated token starts losing attention in the earliest steps on both SD 1.4 and SD 2.1,
+          Averaged over DominanceBench prompts, the dominated token tends to lose attention in the earliest steps,
           while the dominant token stays near zero or rises at first.
         </p>
       </div>
@@ -266,7 +266,7 @@
         <div class="figure-block"><img src="static/images/slope_mean_sd14.png" alt="Mean attention change over timesteps on SD 1.4. The dominated token is negative from the start; the dominating token is near zero."></div>
         <div class="figure-block"><img src="static/images/slope_mean_sd21.png" alt="Mean attention change over timesteps on SD 2.1, with the same pattern."></div>
       </div>
-      <p class="figure-caption">Attention change per step, averaged over all DominanceBench prompts. Negative values mean the token is losing attention.</p>
+      <p class="figure-caption">Attention change per step, averaged over DominanceBench prompts. Negative values mean the token is losing attention.</p>
     </div>
   </section>
 
