@@ -17,7 +17,7 @@
 | `nm_word` | Concept 2, the object |
 | `prompt` | Full text prompt, taken from a LAION caption |
 
-DvD Score for one image is `C1 × (5 − C2) / 25 × 100`, where `C1` and `C2` are the numbers of "Yes" answers to five VLM questions about `content` and `nm_word` (Qwen2-VL-2B-Instruct).
+DvD Score for one image is `C1 × (5 − C2) / 25 × 100`, where `C1` and `C2` are the numbers of "Yes" answers to five VLM questions about `content` and `nm_word` (Qwen2-VL-2B-Instruct). The questions for each category are listed in Table S2 of the paper.
 A prompt was included when at least 7 of 10 SD 1.4 images (different seeds) scored 36 or higher. 36 is the third quartile of DvD Scores on a separate set of 300 balanced prompts.
 
 ```python
