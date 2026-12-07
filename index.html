@@ -114,13 +114,9 @@
         </div>
         <div class="image-row">
           <div class="row-label">Stable Diffusion 1.4</div>
-          <img src="static/images/teaser_sd14.jpg" alt="Five Stable Diffusion 1.4 generations for the prompt Neuschwanstein Castle coaster. All five show only the castle.">
+          <img src="static/images/teaser_sd14.jpg" alt="Five Stable Diffusion 1.4 generations for the prompt Neuschwanstein Castle coaster, each dominated by the castle.">
         </div>
-        <div class="image-row">
-          <div class="row-label">SDXL</div>
-          <img src="static/images/teaser_sdxl.jpg" alt="Five SDXL generations for the prompt Neuschwanstein Castle coaster. The castle fills each image; the coaster is mostly a frame or missing.">
-        </div>
-        <p class="figure-caption">Five random seeds per model. The castle appears every time. The coaster rarely does.</p>
+        <p class="figure-caption">Five random seeds with Stable Diffusion 1.4. The castle appears in every image; the coaster almost never does.</p>
 
         <div class="tldr">
           <strong>TL;DR</strong> When a prompt names two concepts, text-to-image diffusion models often draw only one.
@@ -157,7 +153,7 @@
   <section class="claim-section">
     <div class="container is-max-desktop">
       <div class="kicker">DominanceBench</div>
-      <h2 class="claim">It is not one unlucky prompt: 300 prompts where one concept takes over.</h2>
+      <h2 class="claim">DominanceBench: 300 prompts where one concept takes over, across four models.</h2>
       <div class="claim-body">
         <p>
           Each DominanceBench prompt comes from a LAION caption and pairs an artist, landmark, or character with an everyday object.
@@ -186,7 +182,7 @@
       <div class="claim-body">
         <p>
           In LAION, Neuschwanstein Castle shows up with the same white facade, pointed towers, and alpine setting.
-          Coasters come as round plates, square tiles, and cork discs in every color and pattern.
+          Coasters come as round plates, square tiles, and cork discs in many colors, patterns, and materials.
           We hypothesize that a concept learned from near-identical images forms a rigid visual prior, and that this prior overrides concepts learned from varied images.
         </p>
       </div>
@@ -281,7 +277,7 @@
       <h2 class="claim">No single attention head is responsible.</h2>
       <div class="claim-body">
         <p>
-          Memorization is known to sit in a small number of internal units, so we use it as a reference.
+          Prior work suggests memorization can be localized to a few internal units, so we use it as a reference.
           We switch off attention heads one at a time and count the prompts that switching off some single head can fix.
         </p>
       </div>
@@ -310,11 +306,11 @@
       <h2 class="title is-3 has-text-centered">What this suggests</h2>
       <ul class="implications">
         <li>
-          <strong>Curate for variety, not only volume.</strong>
+          <strong>Data curation</strong>
           Watch for concepts whose training images are near-duplicates or highly homogeneous, and use varied reference images when teaching a model a new concept.
         </li>
         <li>
-          <strong>Catch it early.</strong>
+          <strong>Early diagnosis</strong>
           The focus score at the first denoising step is a cheap signal that a generation is heading toward DvD, before sampling finishes.
         </li>
       </ul>
